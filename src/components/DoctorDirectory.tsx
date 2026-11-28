@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Doctor, Specialty, DoctorType, DoctorStatus } from '../types';
 import { Hlc31PrintModal } from './Hlc31PrintModal';
+import { DirectoryPdfModal } from './DirectoryPdfModal';
 import { SPECIALTY_GROUPS } from '../data/specialties';
 import { 
   UserCheck, 
@@ -21,6 +22,7 @@ import {
   Stethoscope,
   FileSpreadsheet,
   Printer,
+  FileDown,
   X
 } from 'lucide-react';
 
@@ -44,6 +46,7 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
   const [statusFilter, setStatusFilter] = useState<DoctorStatus | 'todos'>('todos');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [hlc31Doctor, setHlc31Doctor] = useState<Doctor | null>(null);
+  const [showPdfModal, setShowPdfModal] = useState(false);
 
   // Filtering logic
   const filteredDoctors = doctors.filter(doc => {
@@ -104,6 +107,14 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            onClick={() => setShowPdfModal(true)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white rounded-lg shadow transition-colors"
+          >
+            <FileDown className="w-4 h-4 text-slate-200" />
+            Generar PDF
+          </button>
+
           <button
             onClick={() => onOpenExcelModal()}
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-bold bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg shadow transition-colors"
@@ -451,6 +462,16 @@ export const DoctorDirectory: React.FC<DoctorDirectoryProps> = ({
         onClose={() => setHlc31Doctor(null)}
         doctor={hlc31Doctor || {}}
       />
+
+      {showPdfModal && (
+        <DirectoryPdfModal
+          allDoctors={doctors}
+          filteredDoctors={filteredDoctors}
+          hospitals={hospitals}
+          hasActiveFilters={selectedSpecialtyFilter !== 'todas' || typeFilter !== 'todos' || hospitalFilter !== 'todos' || statusFilter !== 'todos' || !!searchQuery}
+          onClose={() => setShowPdfModal(false)}
+        />
+      )}
 
     </div>
   );
