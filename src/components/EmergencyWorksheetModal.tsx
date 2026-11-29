@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { EmergencyWorksheet, LabResultEntry } from '../types';
+import { EmergencyWorksheet, LabResultEntry, ContactEntry } from '../types';
+import { SPECIALTY_GROUPS } from '../data/specialties';
+import { SelectOrCustom, METODOS_CONTACTO } from './SelectOrCustom';
 import { 
   FileText, 
   X, 
@@ -81,6 +83,10 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
   const [attendingDoctorSpecialty, setAttendingDoctorSpecialty] = useState('');
   const [otherDoctor, setOtherDoctor] = useState('');
   const [otherDoctorSpecialty, setOtherDoctorSpecialty] = useState('');
+  const [attendingDoctorContactMethod, setAttendingDoctorContactMethod] = useState('');
+  const [attendingDoctorContact, setAttendingDoctorContact] = useState('');
+  const [otherDoctorContactMethod, setOtherDoctorContactMethod] = useState('');
+  const [otherDoctorContact, setOtherDoctorContact] = useState('');
 
   const [treatmentPlan, setTreatmentPlan] = useState('');
   const [medicalStaffNotifiedHlcHelp, setMedicalStaffNotifiedHlcHelp] = useState(false);
@@ -91,7 +97,7 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
   const [doctorWillingToCollabAfterArticles, setDoctorWillingToCollabAfterArticles] = useState(false);
 
   const [consultantDoctorName, setConsultantDoctorName] = useState('');
-  const [consultantPreferredContact, setConsultantPreferredContact] = useState('');
+  const [consultantContacts, setConsultantContacts] = useState<ContactEntry[]>([{ method: '', value: '' }]);
   const [consultantSpecialty, setConsultantSpecialty] = useState('');
   const [consultantAdditionalInfo, setConsultantAdditionalInfo] = useState('');
 
@@ -151,6 +157,10 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
       setAttendingDoctorSpecialty(worksheetToEdit.attendingDoctorSpecialty || '');
       setOtherDoctor(worksheetToEdit.otherDoctor || '');
       setOtherDoctorSpecialty(worksheetToEdit.otherDoctorSpecialty || '');
+      setAttendingDoctorContactMethod(worksheetToEdit.attendingDoctorContactMethod || '');
+      setAttendingDoctorContact(worksheetToEdit.attendingDoctorContact || '');
+      setOtherDoctorContactMethod(worksheetToEdit.otherDoctorContactMethod || '');
+      setOtherDoctorContact(worksheetToEdit.otherDoctorContact || '');
 
       setTreatmentPlan(worksheetToEdit.treatmentPlan || '');
       setMedicalStaffNotifiedHlcHelp(worksheetToEdit.medicalStaffNotifiedHlcHelp ?? false);
@@ -161,7 +171,12 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
       setDoctorWillingToCollabAfterArticles(worksheetToEdit.doctorWillingToCollabAfterArticles ?? false);
 
       setConsultantDoctorName(worksheetToEdit.consultantDoctorName || '');
-      setConsultantPreferredContact(worksheetToEdit.consultantPreferredContact || '');
+      // Hojas anteriores guardaban el contacto como un solo texto libre
+      setConsultantContacts(
+        worksheetToEdit.consultantContacts && worksheetToEdit.consultantContacts.length > 0
+          ? worksheetToEdit.consultantContacts
+          : [{ method: '', value: worksheetToEdit.consultantPreferredContact || '' }]
+      );
       setConsultantSpecialty(worksheetToEdit.consultantSpecialty || '');
       setConsultantAdditionalInfo(worksheetToEdit.consultantAdditionalInfo || '');
 
@@ -174,9 +189,81 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
 
       setLocalEldersContactedFollowup(worksheetToEdit.localEldersContactedFollowup ?? false);
       setFollowupResultsAndDetails(worksheetToEdit.followupResultsAndDetails || '');
-    } else {
-      // Default new worksheet call date/time
-      setCallDateTime(new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }));
+    } else if (isOpen) {
+      // HOJA NUEVA: se limpia TODO el formulario. Antes solo se ponía la fecha,
+      // así que los campos conservaban los datos de la última hoja abierta/editada.
+      const ahora = new Date().toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+      setActiveTab('notificacion');
+
+      setCallDateTime(ahora);
+      setCallerName('');
+      setCallerContactInfo('');
+      setPatientRequestsHlcHelp(true);
+      setRelationshipToPatient('');
+
+      setPatientName('');
+      setGender('Masculino');
+      setAge('');
+      setIsBaptized(false);
+      setHasGoodReputation(true);
+      setHasDpaCompleted(true);
+      setPatientComments('');
+
+      setFatherName('');
+      setFatherBaptized(false);
+      setMotherName('');
+      setMotherBaptized(false);
+      setFamilyComments('');
+
+      setHospitalName('');
+      setRoomNumber('');
+      setHospitalPhone('');
+      setCongregationName('');
+      setContactedEldersNames('');
+      setContactedEldersPhones('');
+
+      setBirthWeight('');
+      setGestationalAgeWeeks('');
+      setBirthDate('');
+      setApgarBirth('');
+      setApgar5Min('');
+
+      setSpecificProblem('');
+      setRelevantMedicalHistory('');
+
+      setLabResults([{ dateTime: ahora, hemoglobin: '', hematocrit: '', platelets: '', others: '' }]);
+
+      setAttendingDoctor('');
+      setAttendingDoctorSpecialty('');
+      setOtherDoctor('');
+      setOtherDoctorSpecialty('');
+      setAttendingDoctorContactMethod('');
+      setAttendingDoctorContact('');
+      setOtherDoctorContactMethod('');
+      setOtherDoctorContact('');
+
+      setTreatmentPlan('');
+      setMedicalStaffNotifiedHlcHelp(false);
+      setLegalActionMentioned(false);
+
+      setStrategiesAndAlternatives('');
+      setMedicalArticles('');
+      setDoctorWillingToCollabAfterArticles(false);
+
+      setConsultantDoctorName('');
+      setConsultantContacts([{ method: '', value: '' }]);
+      setConsultantSpecialty('');
+      setConsultantAdditionalInfo('');
+
+      setTransferConfirmed(false);
+      setHospitalInfoSectionContacted(false);
+      setTransferHospitalName('');
+      setTransferAttendingDoctor('');
+      setTransferHospitalContactPhone('');
+      setTransferAdditionalInfo('');
+
+      setLocalEldersContactedFollowup(false);
+      setFollowupResultsAndDetails('');
     }
   }, [worksheetToEdit, isOpen]);
 
@@ -225,6 +312,10 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
     attendingDoctorSpecialty: attendingDoctorSpecialty.trim(),
     otherDoctor: otherDoctor.trim(),
     otherDoctorSpecialty: otherDoctorSpecialty.trim(),
+    attendingDoctorContactMethod: attendingDoctorContactMethod.trim(),
+    attendingDoctorContact: attendingDoctorContact.trim(),
+    otherDoctorContactMethod: otherDoctorContactMethod.trim(),
+    otherDoctorContact: otherDoctorContact.trim(),
 
     treatmentPlan: treatmentPlan.trim(),
     medicalStaffNotifiedHlcHelp,
@@ -235,7 +326,14 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
     doctorWillingToCollabAfterArticles,
 
     consultantDoctorName: consultantDoctorName.trim(),
-    consultantPreferredContact: consultantPreferredContact.trim(),
+    consultantContacts: consultantContacts
+      .map(c => ({ method: c.method.trim(), value: c.value.trim() }))
+      .filter(c => c.method || c.value),
+    // Texto resumen (compatibilidad con hojas/lecturas anteriores)
+    consultantPreferredContact: consultantContacts
+      .map(c => [c.method.trim(), c.value.trim()].filter(Boolean).join(': '))
+      .filter(Boolean)
+      .join(' · '),
     consultantSpecialty: consultantSpecialty.trim(),
     consultantAdditionalInfo: consultantAdditionalInfo.trim(),
 
@@ -945,13 +1043,32 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
 
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">Especialidad</label>
-                      <input
-                        type="text"
-                        placeholder="Ej. Cirugía General / Hematología"
+                      <SelectOrCustom
                         value={attendingDoctorSpecialty}
-                        onChange={(e) => setAttendingDoctorSpecialty(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        onChange={setAttendingDoctorSpecialty}
+                        groups={SPECIALTY_GROUPS}
+                        manualPlaceholder="Escribe la especialidad"
                       />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block font-semibold text-slate-700 mb-1">Contacto del médico a cargo</label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <SelectOrCustom
+                          value={attendingDoctorContactMethod}
+                          onChange={setAttendingDoctorContactMethod}
+                          options={METODOS_CONTACTO}
+                          placeholder="— Método —"
+                          manualPlaceholder="Ej. WhatsApp"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Teléfono, correo, etc."
+                          value={attendingDoctorContact}
+                          onChange={(e) => setAttendingDoctorContact(e.target.value)}
+                          className="sm:col-span-2 w-full bg-white border border-slate-300 rounded-lg p-2"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -967,13 +1084,32 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
 
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">Especialidad otro médico</label>
-                      <input
-                        type="text"
-                        placeholder="Ej. Anestesiología"
+                      <SelectOrCustom
                         value={otherDoctorSpecialty}
-                        onChange={(e) => setOtherDoctorSpecialty(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        onChange={setOtherDoctorSpecialty}
+                        groups={SPECIALTY_GROUPS}
+                        manualPlaceholder="Escribe la especialidad"
                       />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="block font-semibold text-slate-700 mb-1">Contacto del otro médico</label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <SelectOrCustom
+                          value={otherDoctorContactMethod}
+                          onChange={setOtherDoctorContactMethod}
+                          options={METODOS_CONTACTO}
+                          placeholder="— Método —"
+                          manualPlaceholder="Ej. WhatsApp"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Teléfono, correo, etc."
+                          value={otherDoctorContact}
+                          onChange={(e) => setOtherDoctorContact(e.target.value)}
+                          className="sm:col-span-2 w-full bg-white border border-slate-300 rounded-lg p-2"
+                        />
+                      </div>
                     </div>
                   </div>
 
@@ -1105,7 +1241,7 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
                     ¿Está el médico a cargo dispuesto a consultar con un especialista de experiencia en el tratamiento sin sangre?
                   </p>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-semibold text-slate-700 mb-1">Médico Consultor a contactar</label>
                       <input
@@ -1118,25 +1254,64 @@ export const EmergencyWorksheetModal: React.FC<EmergencyWorksheetModalProps> = (
                     </div>
 
                     <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Método de contacto preferido</label>
-                      <input
-                        type="text"
-                        placeholder="Ej. Llamada directa / WhatsApp / Email"
-                        value={consultantPreferredContact}
-                        onChange={(e) => setConsultantPreferredContact(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                      <label className="block font-semibold text-slate-700 mb-1">Especialidad</label>
+                      <SelectOrCustom
+                        value={consultantSpecialty}
+                        onChange={setConsultantSpecialty}
+                        groups={SPECIALTY_GROUPS}
+                        manualPlaceholder="Escribe la especialidad"
                       />
                     </div>
 
-                    <div>
-                      <label className="block font-semibold text-slate-700 mb-1">Especialidad</label>
-                      <input
-                        type="text"
-                        placeholder="Especialidad del consultor"
-                        value={consultantSpecialty}
-                        onChange={(e) => setConsultantSpecialty(e.target.value)}
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
-                      />
+                    <div className="sm:col-span-2">
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Método de contacto preferido por el médico a consultar
+                      </label>
+                      <div className="space-y-2">
+                        {consultantContacts.map((c, i) => (
+                          <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                            <div className="sm:col-span-4">
+                              <SelectOrCustom
+                                value={c.method}
+                                onChange={(v) =>
+                                  setConsultantContacts(consultantContacts.map((x, j) => (j === i ? { ...x, method: v } : x)))
+                                }
+                                options={METODOS_CONTACTO}
+                                placeholder="— Método —"
+                                manualPlaceholder="Ej. WhatsApp"
+                              />
+                            </div>
+                            <input
+                              type="text"
+                              placeholder="Teléfono, correo, etc."
+                              value={c.value}
+                              onChange={(e) =>
+                                setConsultantContacts(consultantContacts.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))
+                              }
+                              className="sm:col-span-7 w-full bg-white border border-slate-300 rounded-lg p-2"
+                            />
+                            {consultantContacts.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => setConsultantContacts(consultantContacts.filter((_, j) => j !== i))}
+                                className="sm:col-span-1 p-2 text-rose-600 hover:bg-rose-50 rounded-lg justify-self-start"
+                                title="Quitar este contacto"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                        {consultantContacts.length < 3 && (
+                          <button
+                            type="button"
+                            onClick={() => setConsultantContacts([...consultantContacts, { method: '', value: '' }])}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Agregar otro método de contacto (máx. 3, como en el formato)
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
 

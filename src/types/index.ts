@@ -239,6 +239,12 @@ export interface LabResultEntry {
   others: string;
 }
 
+/** Método de contacto + dato (teléfono, correo, etc.) de un médico. */
+export interface ContactEntry {
+  method: string;
+  value: string;
+}
+
 export interface EmergencyWorksheet {
   id: string;
   caseCode?: string;
@@ -294,6 +300,10 @@ export interface EmergencyWorksheet {
   attendingDoctorSpecialty: string;
   otherDoctor: string;
   otherDoctorSpecialty: string;
+  attendingDoctorContactMethod?: string;
+  attendingDoctorContact?: string;
+  otherDoctorContactMethod?: string;
+  otherDoctorContact?: string;
 
   // 6. PLAN DE TRATAMIENTO DEL MÉDICO
   treatmentPlan: string;
@@ -310,6 +320,7 @@ export interface EmergencyWorksheet {
   // 9. CONSULTA ENTRE MÉDICOS
   consultantDoctorName: string;
   consultantPreferredContact: string;
+  consultantContacts?: ContactEntry[]; // hasta 3, como en el formato oficial
   consultantSpecialty: string;
   consultantAdditionalInfo: string;
 
